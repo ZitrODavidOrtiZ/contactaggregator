@@ -21,7 +21,6 @@ class ContactServiceTest {
     void getAllContacts_ShouldReturnAllContacts() {
         List<Contact> contacts = contactService.getAllContacts();
         assertNotNull(contacts);
-        // placeholder for expected size, adjust as necessary
-        // assertEquals(30, contacts.size());
+        assertEquals(30, contacts.size());
     }
 }
