@@ -27,8 +27,9 @@ class ContactControllerTest {
 
     @Test
     void getAllContacts_ShouldReturnContacts() throws Exception {
-        ZonedDateTime now = ZonedDateTime.now();
-        Contact contact = new Contact(1L, "John Doe", "john@example.com", "KENECT_LABS", now, now);
+        ZonedDateTime createdAt = ZonedDateTime.parse("2026-01-20T21:19:00Z");
+        ZonedDateTime updatedAt = ZonedDateTime.parse("2026-01-20T21:20:00Z");
+        Contact contact = new Contact(1L, "John Doe", "john@example.com", "KENECT_LABS", createdAt, updatedAt);
         when(contactService.getAllContacts()).thenReturn(Arrays.asList(contact));
 
         mockMvc.perform(get("/contacts"))
@@ -36,6 +37,25 @@ class ContactControllerTest {
                 .andExpect(jsonPath("$[0].id").value(1))
                 .andExpect(jsonPath("$[0].name").value("John Doe"))
                 .andExpect(jsonPath("$[0].email").value("john@example.com"))
-                .andExpect(jsonPath("$[0].source").value("KENECT_LABS"));
+                .andExpect(jsonPath("$[0].source").value("KENECT_LABS"))
+                .andExpect(jsonPath("$[0].createdAt").value("2026-01-20T21:19:00.000Z"))
+                .andExpect(jsonPath("$[0].updatedAt").value("2026-01-20T21:20:00.000Z"));
+    }
+
+    @Test
+    void getAllContacts_ShouldReturnContactsWithMillisecondPrecision() throws Exception {
+        ZonedDateTime createdAt = ZonedDateTime.parse("2026-01-20T21:19:00.123Z");
+        ZonedDateTime updatedAt = ZonedDateTime.parse("2026-01-20T21:20:00.456Z");
+        Contact contact = new Contact(1L, "John Doe", "john@example.com", "KENECT_LABS", createdAt, updatedAt);
+        when(contactService.getAllContacts()).thenReturn(Arrays.asList(contact));
+
+        mockMvc.perform(get("/contacts"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(1))
+                .andExpect(jsonPath("$[0].name").value("John Doe"))
+                .andExpect(jsonPath("$[0].email").value("john@example.com"))
+                .andExpect(jsonPath("$[0].source").value("KENECT_LABS"))
+                .andExpect(jsonPath("$[0].createdAt").value("2026-01-20T21:19:00.123Z"))
+                .andExpect(jsonPath("$[0].updatedAt").value("2026-01-20T21:20:00.456Z"));
     }
 }
